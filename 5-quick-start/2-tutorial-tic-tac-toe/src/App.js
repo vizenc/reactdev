@@ -19,24 +19,28 @@ function Board({ xIsNext, squares, onPlay }) {
     onPlay(nextSquares);
   }
 
+  const rows = [];
+  for (let i = 0; i < squares.length; i += 3) {
+    rows.push(squares.slice(i, i + 3));
+  }
+
   return (
     <>
       <div className="status">{winner ? "Winner: " + winner : "Next Player: " + nextPlayer}</div>
-      <div className="board-row">
-        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
-        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
-        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
-      </div>
-      <div className="board-row">
-        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
-        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
-        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
-      </div>
-      <div className="board-row">
-        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
-        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
-        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
-      </div>
+      {rows.map((row, i) => (
+        <div key={i} className="board-row">
+          {row.map((square, j) => {
+            const squareIndex = i * 3 + j;
+            return (
+              <Square
+                key={squareIndex}
+                value={square}
+                onSquareClick={() => handleClick(squareIndex)}
+              />
+            );
+          })}
+        </div>
+      ))}
     </>
   );
 }
@@ -63,15 +67,19 @@ export default function Game() {
         <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
       </div>
       <div className="game-info">
-        <ol>
+        <ul>
           {history.map((_, i) => (
             <li key={i}>
-              <button onClick={() => jumpTo(i)}>
-                {i > 0 ? "Go to move #" + i : "Go to game start"}
-              </button>
+              {i === currentMove ? (
+                "You are at move #" + i
+              ) : (
+                <button onClick={() => jumpTo(i)}>
+                  {i > 0 ? "Go to move #" + i : "Go to game start"}
+                </button>
+              )}
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </div>
   );
